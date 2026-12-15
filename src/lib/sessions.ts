@@ -139,11 +139,23 @@ export async function reopenSession(sessionId: number, store = db, now = Date.no
   })
 }
 
-/** Removes a Session and its Suggestion log entries. Permanent: nothing is kept for history or progression. */
-export async function deleteSession(sessionId: number, store = db): Promise<void> {
-  await store.transaction('rw', store.sessions, store.suggestionLog, async () => {
+/**
+ * Removes a Session and its Suggestion log entries, so progression forgets it.
+ * A copy goes to the trash; returns its id so the delete can be undone.
+ */
+export async function deleteSession(sessionId: number, store = db, now = Date.now()): Promise<number> {
+  return store.transaction('rw', store.sessions, store.suggestionLog, store.trash, async () => {
+    const session = await store.sessions.get(sessionId)
+    if (!session) throw new Error(`Session ${sessionId} not found`)
+    const suggestionLog = await store.suggestionLog.where('sessionId').equals(sessionId).toArray()
+    const trashId = (await store.trash.add({
+      label: `Session ${session.date} · ${session.type}`,
+      deletedAt: now,
+      rows: { sessions: [session], suggestionLog },
+    })) as number
     await store.suggestionLog.where('sessionId').equals(sessionId).delete()
     await store.sessions.delete(sessionId)
+    return trashId
   })
 }
 

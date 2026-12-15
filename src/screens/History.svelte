@@ -5,6 +5,7 @@
   import { exerciseHistory, type ExerciseSession } from '../lib/history'
   import { summarizeSets } from '../lib/historyView'
   import { clearRest } from '../lib/rest.svelte'
+  import { offerUndo } from '../lib/undo.svelte'
   import { deleteSession, reopenSession, setsFor } from '../lib/sessions'
   import Chips from '../components/Chips.svelte'
   import SetRow from '../components/SetRow.svelte'
@@ -47,7 +48,8 @@
     const id = sessionId
     if (id === null) return
     if (session?.closedAt === undefined) clearRest()
-    await deleteSession(id, db)
+    const trashId = await deleteSession(id, db)
+    offerUndo('Session', trashId)
     confirmDelete = false
     sessionId = null
   }

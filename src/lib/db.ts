@@ -110,6 +110,21 @@ export interface Setting {
   value: unknown
 }
 
+/** A deleted thing, kept as the rows it removed or changed so it can be put back. */
+export interface TrashEntry {
+  id?: number
+  label: string
+  deletedAt: number
+  rows: {
+    exercises?: Exercise[]
+    routines?: Routine[]
+    sessions?: Session[]
+    painFlags?: PainFlag[]
+    suggestionLog?: SuggestionLogEntry[]
+  }
+}
+
+/** The backup file format version. The Dexie schema version can move ahead of it for tables backups skip. */
 export const SCHEMA_VERSION = 1
 
 export class WorkoutDB extends Dexie {
@@ -119,17 +134,20 @@ export class WorkoutDB extends Dexie {
   painFlags!: EntityTable<PainFlag, 'id'>
   suggestionLog!: EntityTable<SuggestionLogEntry, 'id'>
   settings!: EntityTable<Setting, 'key'>
+  trash!: EntityTable<TrashEntry, 'id'>
 
   constructor(name = 'workout') {
     super(name)
-    this.version(SCHEMA_VERSION).stores({
+    const v1 = {
       exercises: '++id, name, equipment',
       routines: '++id, sessionType',
       sessions: '++id, date, type, closedAt',
       painFlags: '++id, exerciseId, bodyArea, resolvedAt',
       suggestionLog: '++id, sessionId, exerciseId',
       settings: 'key',
-    })
+    }
+    this.version(1).stores(v1)
+    this.version(2).stores({ ...v1, trash: '++id, deletedAt' })
   }
 }
 

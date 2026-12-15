@@ -5,6 +5,8 @@
   import { ensureFirstRun, requestPersistence } from './lib/backup'
   import { clearRest, loadRest } from './lib/rest.svelte'
   import { autoCloseStale } from './lib/sessions'
+  import { purgeTrash } from './lib/trash'
+  import UndoToast from './components/UndoToast.svelte'
   import Today from './screens/Today.svelte'
   import History from './screens/History.svelte'
   import Routines from './screens/Routines.svelte'
@@ -25,6 +27,7 @@
   onMount(async () => {
     if ((await autoCloseStale()).length) clearRest()
     await ensureFirstRun()
+    void purgeTrash()
     void requestPersistence()
     await loadPrefs()
     await seedExercises(prefs.unit)
@@ -34,6 +37,8 @@
 </script>
 
 <main>{#if ready}<Screen />{:else}<div class="flex justify-center p-10"><span class="loading loading-spinner loading-lg"></span></div>{/if}</main>
+
+<UndoToast />
 
 <nav class="dock dock-lg" aria-label="Main">
   {#each tabs as t}

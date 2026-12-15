@@ -5,14 +5,17 @@
   import LegacyImport from './LegacyImport.svelte'
   import ChipSettings from './ChipSettings.svelte'
   import ExerciseLibrary from './ExerciseLibrary.svelte'
+  import RecentlyDeleted from './RecentlyDeleted.svelte'
 
   const themes: Theme[] = ['system', 'light', 'dark']
 
-  let view = $state<'main' | 'exercises' | 'chips' | 'backup' | 'legacy'>('main')
+  let view = $state<'main' | 'exercises' | 'chips' | 'backup' | 'legacy' | 'trash'>('main')
 </script>
 
 {#if view === 'exercises'}
   <ExerciseLibrary onback={() => (view = 'main')} />
+{:else if view === 'trash'}
+  <RecentlyDeleted onback={() => (view = 'main')} />
 {:else if view === 'legacy'}
   <LegacyImport onback={() => (view = 'main')} />
 {:else if view === 'backup'}
@@ -37,6 +40,7 @@
   <h2>Data</h2>
   <div class="grid grid-cols-1 gap-3">
     <button class="btn btn-block" onclick={() => (view = 'backup')}>Export / restore ›</button>
+    <button class="btn btn-block" onclick={() => (view = 'trash')}>Recently deleted ›</button>
     <button class="btn btn-block" onclick={() => (view = 'legacy')}>Import old S3 history ›</button>
   </div>
 </section>

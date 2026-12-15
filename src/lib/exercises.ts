@@ -104,21 +104,28 @@ export async function exerciseSessionCount(id: number, store = db): Promise<numb
  * Removes an Exercise with its Routine entries, planned slots, Pain flags and Suggestion log.
  * Refuses when it has logged Sets: those live inside Sessions and would drop out of History.
  */
-export async function deleteExercise(id: number, store = db): Promise<void> {
-  await store.transaction('rw', [store.exercises, store.routines, store.sessions, store.painFlags, store.suggestionLog], async () => {
+export async function deleteExercise(id: number, store = db, now = Date.now()): Promise<number> {
+  return store.transaction('rw', [store.exercises, store.routines, store.sessions, store.painFlags, store.suggestionLog, store.trash], async () => {
     if ((await exerciseSessionCount(id, store)) > 0) {
       throw new Error('This Exercise has logged Sets, so it can\'t be deleted without erasing that history')
     }
-    for (const r of await store.routines.toArray()) {
-      if (r.entries.some((e) => e.exerciseId === id)) {
-        await store.routines.put({ ...r, entries: r.entries.filter((e) => e.exerciseId !== id) })
-      }
-    }
-    for (const s of await store.sessions.toArray()) {
-      if (s.exerciseIds.includes(id)) await store.sessions.put({ ...s, exerciseIds: s.exerciseIds.filter((x) => x !== id) })
-    }
+    const exercise = await store.exercises.get(id)
+    if (!exercise) throw new Error(`Exercise ${id} not found`)
+    // Before-images of everything touched, so undo can put the lot back.
+    const routines = (await store.routines.toArray()).filter((r) => r.entries.some((e) => e.exerciseId === id))
+    const sessions = (await store.sessions.toArray()).filter((s) => s.exerciseIds.includes(id))
+    const painFlags = await store.painFlags.where('exerciseId').equals(id).toArray()
+    const suggestionLog = await store.suggestionLog.where('exerciseId').equals(id).toArray()
+    const trashId = (await store.trash.add({
+      label: `Exercise ${exerciseLabel(exercise)}`,
+      deletedAt: now,
+      rows: { exercises: [exercise], routines, sessions, painFlags, suggestionLog },
+    })) as number
+    for (const r of routines) await store.routines.put({ ...r, entries: r.entries.filter((e) => e.exerciseId !== id) })
+    for (const s of sessions) await store.sessions.put({ ...s, exerciseIds: s.exerciseIds.filter((x) => x !== id) })
     await store.painFlags.where('exerciseId').equals(id).delete()
     await store.suggestionLog.where('exerciseId').equals(id).delete()
     await store.exercises.delete(id)
+    return trashId
   })
 }

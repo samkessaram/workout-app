@@ -45,9 +45,15 @@ export async function saveRoutine(routine: Routine, store = db): Promise<number>
   return (await store.routines.put(routine)) as number
 }
 
-/** Past Sessions keep their record; they just no longer point at a Routine. */
-export async function deleteRoutine(id: number, store = db): Promise<void> {
-  await store.routines.delete(id)
+/** Past Sessions keep their record; they just no longer point at a Routine. Returns the trash id for undo. */
+export async function deleteRoutine(id: number, store = db, now = Date.now()): Promise<number> {
+  return store.transaction('rw', store.routines, store.trash, async () => {
+    const routine = await store.routines.get(id)
+    if (!routine) throw new Error(`Routine ${id} not found`)
+    const trashId = (await store.trash.add({ label: `Routine ${routineLabel(routine)}`, deletedAt: now, rows: { routines: [routine] } })) as number
+    await store.routines.delete(id)
+    return trashId
+  })
 }
 
 export function moveEntry(entries: RoutineEntry[], index: number, dir: -1 | 1): RoutineEntry[] {

@@ -2,6 +2,7 @@
   import { liveQuery } from 'dexie'
   import { db, type RoutineEntry, type SessionType } from '../lib/db'
   import { exerciseLabel, REST_CATEGORIES, REST_SECONDS } from '../lib/exercises'
+  import { offerUndo } from '../lib/undo.svelte'
   import { deleteRoutine, entryFor, listRoutines, moveEntry, routineLabel, saveRoutine } from '../lib/routines'
   import { SESSION_TYPES } from '../lib/sessions'
   import Chips from '../components/Chips.svelte'
@@ -49,7 +50,7 @@
   }
 
   async function remove() {
-    if (routine) await deleteRoutine(routine.id!)
+    if (routine) offerUndo('Routine', await deleteRoutine(routine.id!))
     open(null)
   }
 

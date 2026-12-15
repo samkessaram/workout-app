@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Exercise, ExerciseKind, Unit } from '../lib/db'
+  import { offerUndo } from '../lib/undo.svelte'
   import {
     deleteExercise, EQUIPMENT, exerciseSessionCount, JOINTS, KINDS, KIND_DEFAULTS, MUSCLES, REST_CATEGORIES, REST_SECONDS, saveExercise, stepOptions,
   } from '../lib/exercises'
@@ -26,7 +27,7 @@
 
   async function remove() {
     try {
-      await deleteExercise(exercise.id!)
+      offerUndo('Exercise', await deleteExercise(exercise.id!))
       ondone()
     } catch (e) {
       error = e instanceof Error ? e.message : String(e)
