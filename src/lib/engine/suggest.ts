@@ -24,7 +24,7 @@ function noHistory(ex: EngineExercise, unit: Unit): Suggestion {
     reps: midReps(ex),
     stage: 'CALIBRATION',
     rule: 'no-history',
-    reason: `No history for this Exercise yet. Start conservative: pick a weight you could lift for ${ex.repMax}+ reps.`,
+    reason: `No history for this Exercise yet. Pick a weight you could lift ${ex.repMax}+ times, then stop at ${midReps(ex)} reps so it stays easy while calibrating.`,
   }
 }
 
@@ -52,7 +52,7 @@ export function doubleProgression(ex: EngineExercise, last: Exposure, unit: Unit
       weight: w,
       reps: Math.min(ex.repMax, lowest + 1),
       rule: 'dp-hold',
-      reason: `Hold ${fmtWeight(w, unit)}: get every set to ${ex.repMax} (last time ${last.reps.join('/')}).`,
+      reason: `Hold ${fmtWeight(w, unit)}. Last time ${last.reps.join('/')}: beat your weakest set (${Math.min(ex.repMax, lowest + 1)}+ on every set). Once every set hits ${ex.repMax}, add weight.`,
     }
   }
 

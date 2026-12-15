@@ -9,6 +9,7 @@
   import { needsBaselineQuestion } from '../lib/history'
   import { addSet, answerBaseline, setsFor, workingSets } from '../lib/sessions'
   import { prefs } from '../lib/settings.svelte'
+  import { fmtTarget, stageLabel } from '../lib/suggestionText'
   import { convert, fmtWeight, stepIn } from '../lib/units'
   import Chips from './Chips.svelte'
   import SetRow from './SetRow.svelte'
@@ -81,15 +82,13 @@
 
 <div class="grid grid-cols-1 gap-3">
   {#if suggestion}
-    <p class="card card-border bg-base-100 p-4">
-      <strong>Suggestion</strong> <span class="text-base-content/60 text-sm">({suggestion.stage})</span>:
-      {suggestion.weight === null ? 'pick a weight' : fmtWeight(suggestion.weight, suggestion.unit)} × {suggestion.reps}
-      <span class="text-base-content/60 text-sm"> — {suggestion.reason}</span>
-    </p>
+    <div class="card card-border bg-base-100 p-4 grid grid-cols-1 gap-1">
+      <div><strong>Suggestion</strong> <span class="text-base-content/60 text-sm">· {stageLabel(suggestion.stage)}</span></div>
+      <div class="text-lg">{fmtTarget(suggestion)}</div>
+      <div class="text-base-content/60 text-sm">{suggestion.reason}</div>
+    </div>
   {/if}
-  {#if chips.options.length === 0}
-    <p class="text-base-content/60 text-sm">No history for this Exercise yet. Pick a conservative weight.</p>
-  {:else}
+  {#if chips.options.length > 0}
     <div>
       <div class="label whitespace-normal mb-1">Weight</div>
       <Chips
@@ -100,6 +99,8 @@
         fmt={(w) => fmtWeight(w, unit)}
       />
     </div>
+  {:else if !suggestion}
+    <p class="text-base-content/60 text-sm">No history for this Exercise yet. Pick a conservative weight.</p>
   {/if}
 
   <Strip value={weight} {step} onchange={(w) => (pickedWeight = w)} fmt={(w) => String(w)} />

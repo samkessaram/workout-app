@@ -141,3 +141,19 @@ describe('units', () => {
     expect(ask(machine, calibrated(100, [10, 9, 8]), 'kg').unit).toBe('kg')
   })
 })
+
+describe('suggestion wording', () => {
+  it('keeps the rep target and the reason consistent when holding a weight', () => {
+    const s = ask(machine, calibrated(90, [12, 8]))
+    expect(s).toMatchObject({ rule: 'dp-hold', weight: 90, reps: 9 })
+    expect(s.reason).toContain('9+ on every set')
+    expect(s.reason).toContain(`hits ${machine.repMax}`)
+  })
+
+  it('says to stop at the target reps when asking for a starting weight', () => {
+    const s = ask(machine, [])
+    expect(s.weight).toBeNull()
+    expect(s.reason).toContain(`${machine.repMax}+ times`)
+    expect(s.reason).toContain(`stop at ${s.reps} reps`)
+  })
+})

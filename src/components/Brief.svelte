@@ -3,6 +3,7 @@
   import type { Exercise } from '../lib/db'
   import { exerciseLabel } from '../lib/exercises'
   import { setsFor, workingSets } from '../lib/sessions'
+  import { fmtTarget, stageLabel } from '../lib/suggestionText'
   import { fmtWeight } from '../lib/units'
 
   let { brief, exercises }: { brief: Brief; exercises: Exercise[] } = $props()
@@ -47,8 +48,8 @@
       {#each brief.items as { exerciseId, suggestion: s } (exerciseId)}
         <div style="margin-bottom:0.4rem">
           {label(exerciseId)}:
-          <strong>{s.weight === null ? 'pick a weight' : fmtWeight(s.weight, s.unit)} × {s.reps}</strong>
-          <div class="text-base-content/60 text-sm">{s.stage} · {s.reason}</div>
+          <strong>{fmtTarget(s)}</strong>
+          <div class="text-base-content/60 text-sm">{stageLabel(s.stage)} · {s.reason}</div>
         </div>
       {/each}
     </div>
