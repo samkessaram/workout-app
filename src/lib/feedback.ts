@@ -21,6 +21,40 @@ export function buzz() {
   }
 }
 
+let audio: AudioContext | undefined
+
+/** Call from a tap: browsers only allow audio to start after a gesture. */
+export function unlockAudio(): void {
+  try {
+    const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    audio ??= new C()
+    void audio.resume()
+  } catch {
+    /* unsupported */
+  }
+}
+
+/** A short tone on the shared context, with a quick fade to avoid clicks. Best-effort, like buzz. */
+export function tone(freq: number, seconds: number, volume = 0.3): void {
+  try {
+    if (!audio) return
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    const t = audio.currentTime
+    osc.frequency.value = freq
+    gain.gain.setValueAtTime(0, t)
+    gain.gain.linearRampToValueAtTime(volume, t + 0.01)
+    gain.gain.setValueAtTime(volume, t + seconds - 0.03)
+    gain.gain.linearRampToValueAtTime(0, t + seconds)
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    osc.start(t)
+    osc.stop(t + seconds)
+  } catch {
+    /* blocked */
+  }
+}
+
 /** Holds a screen wake lock until the returned release function is called. */
 export function holdWakeLock(): () => void {
   let lock: WakeLockSentinel | null = null

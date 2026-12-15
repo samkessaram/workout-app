@@ -11,11 +11,13 @@
   import History from './screens/History.svelte'
   import Routines from './screens/Routines.svelte'
   import Settings from './screens/Settings.svelte'
+  import Timer from './screens/Timer.svelte'
 
   const tabs = [
     { id: 'today', label: 'Today', screen: Today },
     { id: 'history', label: 'History', screen: History },
     { id: 'routines', label: 'Routines', screen: Routines },
+    { id: 'timer', label: 'Timer', screen: Timer },
     { id: 'settings', label: 'Settings', screen: Settings },
   ] as const
 
