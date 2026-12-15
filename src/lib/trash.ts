@@ -17,6 +17,7 @@ export async function restoreFromTrash(id: number, store = db): Promise<boolean>
     if (rows.exercises) await store.exercises.bulkPut(rows.exercises)
     if (rows.routines) await store.routines.bulkPut(rows.routines)
     if (rows.painFlags) await store.painFlags.bulkPut(rows.painFlags)
+    if (rows.bodyWeights) await store.bodyWeights.bulkPut(rows.bodyWeights)
     if (rows.suggestionLog) await store.suggestionLog.bulkPut(rows.suggestionLog)
     if (rows.sessions) {
       const busy = (await store.sessions.toArray()).some((s) => s.closedAt === undefined)

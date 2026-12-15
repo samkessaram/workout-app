@@ -6,7 +6,9 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /** Settings that describe this install rather than the lifter's data. */
 const TRANSIENT_SETTINGS = ['restTimer']
 
-const TABLES = ['exercises', 'routines', 'sessions', 'painFlags', 'suggestionLog', 'settings'] as const
+const TABLES = ['exercises', 'routines', 'sessions', 'painFlags', 'suggestionLog', 'settings', 'bodyWeights'] as const
+/** Tables added after backups first shipped; older files lack them and restore as empty. */
+const OPTIONAL_TABLES: readonly (typeof TABLES)[number][] = ['bodyWeights']
 
 export interface BackupFile {
   app: 'workout'
@@ -38,6 +40,7 @@ export function parseBackup(text: string): BackupFile {
       `This backup is from a newer version of the app (schema ${f.schemaVersion}, this app understands ${SCHEMA_VERSION}). Update the app and try again.`,
     )
   }
+  for (const t of OPTIONAL_TABLES) f.data[t] ??= []
   for (const t of TABLES) {
     if (!Array.isArray(f.data[t])) throw new Error(`The backup is missing its ${t} data.`)
   }

@@ -36,6 +36,20 @@ describe('backup', () => {
     expect((await b.settings.toArray()).map((s) => s.key)).toEqual(['unit'])
   })
 
+  it('carries body weights, and restores a backup made before they existed as having none', async () => {
+    const a = new WorkoutDB('b-weights-a')
+    await a.bodyWeights.bulkPut([{ date: '2026-12-01', weightLb: 183.4 }])
+    const file = await exportAll(a)
+    const b = new WorkoutDB('b-weights-b')
+    await importAll(JSON.stringify(file), b)
+    expect(await b.bodyWeights.toArray()).toEqual([{ date: '2026-12-01', weightLb: 183.4 }])
+
+    const old = JSON.parse(JSON.stringify(file))
+    delete old.data.bodyWeights
+    await importAll(JSON.stringify(old), b)
+    expect(await b.bodyWeights.count()).toBe(0)
+  })
+
   it('replaces existing data rather than merging', async () => {
     const a = new WorkoutDB('b-replace-a')
     await populate(a)

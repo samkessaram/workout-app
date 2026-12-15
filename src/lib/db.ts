@@ -105,6 +105,12 @@ export interface SuggestionLogEntry {
   actual?: unknown
 }
 
+/** One body weight reading per date, always in pounds. */
+export interface BodyWeight {
+  date: string
+  weightLb: number
+}
+
 export interface Setting {
   key: string
   value: unknown
@@ -121,6 +127,7 @@ export interface TrashEntry {
     sessions?: Session[]
     painFlags?: PainFlag[]
     suggestionLog?: SuggestionLogEntry[]
+    bodyWeights?: BodyWeight[]
   }
 }
 
@@ -135,6 +142,7 @@ export class WorkoutDB extends Dexie {
   suggestionLog!: EntityTable<SuggestionLogEntry, 'id'>
   settings!: EntityTable<Setting, 'key'>
   trash!: EntityTable<TrashEntry, 'id'>
+  bodyWeights!: EntityTable<BodyWeight, 'date'>
 
   constructor(name = 'workout') {
     super(name)
@@ -147,7 +155,9 @@ export class WorkoutDB extends Dexie {
       settings: 'key',
     }
     this.version(1).stores(v1)
-    this.version(2).stores({ ...v1, trash: '++id, deletedAt' })
+    const v2 = { ...v1, trash: '++id, deletedAt' }
+    this.version(2).stores(v2)
+    this.version(3).stores({ ...v2, bodyWeights: 'date' })
   }
 }
 

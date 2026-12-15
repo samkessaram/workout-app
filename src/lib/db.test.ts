@@ -8,9 +8,9 @@ describe('database', () => {
     const store = new WorkoutDB('test-stores')
     await store.open()
     expect(store.tables.map((t) => t.name).sort()).toEqual(
-      ['exercises', 'painFlags', 'routines', 'sessions', 'settings', 'suggestionLog', 'trash'],
+      ['bodyWeights', 'exercises', 'painFlags', 'routines', 'sessions', 'settings', 'suggestionLog', 'trash'],
     )
-    expect(store.verno).toBe(2)
+    expect(store.verno).toBe(3)
   })
 
   it('persists the unit setting without rewriting stored weights', async () => {
