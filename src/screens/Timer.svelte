@@ -7,16 +7,24 @@
   } from '../lib/interval'
   import { fmtClock } from '../lib/rest'
   import { getSetting, setSetting } from '../lib/settings.svelte'
+  import { deletePreset, loadPresets, savePreset, type TimerPreset } from '../lib/timerPresets'
 
   let config = $state<IntervalConfig>({ ...DEFAULT_INTERVAL })
   let schedule = $state<Schedule | null>(null)
+  let presets = $state<TimerPreset[]>([])
+  let name = $state('')
+  let confirmDeleteId = $state<string | null>(null)
+  let error = $state('')
   let startedAt = 0
   let lastElapsed = -1
   let now = $state(0)
   let timer: ReturnType<typeof setInterval> | undefined
   let releaseWakeLock = () => {}
 
-  onMount(async () => (config = { ...DEFAULT_INTERVAL, ...(await getSetting<Partial<IntervalConfig>>('intervalConfig', {})) }))
+  onMount(async () => {
+    config = { ...DEFAULT_INTERVAL, ...(await getSetting<Partial<IntervalConfig>>('intervalConfig', {})) }
+    presets = await loadPresets()
+  })
   onDestroy(stop)
 
   const total = $derived(buildSchedule(config).totalMs / 1000)
@@ -65,6 +73,28 @@
     schedule = null
   }
 
+  function load(p: TimerPreset) {
+    config = { onSec: p.onSec, offSec: p.offSec, reps: p.reps }
+    name = p.name
+    error = ''
+  }
+
+  async function save() {
+    try {
+      presets = await savePreset(name, $state.snapshot(config))
+      error = ''
+    } catch (e) {
+      error = e instanceof Error ? e.message : String(e)
+    }
+  }
+
+  async function remove(id: string) {
+    presets = await deletePreset(id)
+    confirmDeleteId = null
+  }
+
+  const summary = (c: IntervalConfig) => `${c.reps} × ${c.onSec}s on${c.offSec ? `, ${c.offSec}s off` : ''}`
+
   const label = { ready: 'Get ready', on: 'On', off: 'Off', done: 'Done' } as const
 </script>
 
@@ -88,6 +118,29 @@
   <button class="btn btn-block" style="margin-top:1rem" onclick={stop}>{view.phase === 'done' ? 'Back' : 'Stop'}</button>
 {:else}
   <div class="grid grid-cols-1 gap-3">
+    {#if presets.length}
+      <div>
+        <div class="label whitespace-normal mb-1">Saved timers</div>
+        <div class="grid grid-cols-1 gap-2">
+          {#each presets as p (p.id)}
+            {#if confirmDeleteId === p.id}
+              <div class="card card-border bg-base-100 p-3 flex-row flex-wrap items-center gap-2" role="alertdialog">
+                <div class="grow">Delete {p.name}?</div>
+                <button class="btn" onclick={() => (confirmDeleteId = null)}>Cancel</button>
+                <button class="btn btn-error" onclick={() => remove(p.id)}>Delete</button>
+              </div>
+            {:else}
+              <div class="flex gap-2">
+                <button class="btn grow justify-start" class:btn-primary={name === p.name} onclick={() => load(p)}>
+                  {p.name} <span class="opacity-70 text-sm">· {summary(p)}</span>
+                </button>
+                <button class="btn btn-error btn-outline" aria-label={`Delete ${p.name}`} onclick={() => (confirmDeleteId = p.id)}>✕</button>
+              </div>
+            {/if}
+          {/each}
+        </div>
+      </div>
+    {/if}
     <div>
       <div class="label whitespace-normal mb-1">On (seconds)</div>
       <Strip value={config.onSec} step={1} min={1} onchange={(n) => (config.onSec = n)} />
@@ -105,5 +158,10 @@
       get-ready. Beeps count 3-2-1 before each on, sound as it starts, and again when it ends.
     </p>
     <button class="btn btn-primary btn-block" onclick={start}>Start</button>
+    <div class="flex gap-2">
+      <input class="input grow" placeholder="Name this timer, e.g. Dead hangs" aria-label="Timer name" bind:value={name} />
+      <button class="btn" disabled={!name.trim()} onclick={save}>Save</button>
+    </div>
+    {#if error}<p class="text-error" role="alert">{error}</p>{/if}
   </div>
 {/if}
