@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte'
+  import DurationStrip from '../components/DurationStrip.svelte'
   import Strip from '../components/Strip.svelte'
   import { holdWakeLock, tone, unlockAudio } from '../lib/feedback'
   import {
@@ -115,7 +116,14 @@
       {view.phase === 'ready' ? `Starting in ${LEAD_IN_SEC}s` : `Rep ${view.rep} of ${config.reps}`}
     </div>
   </div>
-  <button class="btn btn-block" style="margin-top:1rem" onclick={stop}>{view.phase === 'done' ? 'Back' : 'Stop'}</button>
+  {#if view.phase === 'done'}
+    <div class="flex gap-2" style="margin-top:1rem">
+      <button class="btn grow" onclick={stop}>Back</button>
+      <button class="btn btn-primary grow" onclick={start}>Reset</button>
+    </div>
+  {:else}
+    <button class="btn btn-block" style="margin-top:1rem" onclick={stop}>Stop</button>
+  {/if}
 {:else}
   <div class="grid grid-cols-1 gap-3">
     {#if presets.length}
@@ -142,12 +150,12 @@
       </div>
     {/if}
     <div>
-      <div class="label whitespace-normal mb-1">On (seconds)</div>
-      <Strip value={config.onSec} step={1} min={1} onchange={(n) => (config.onSec = n)} />
+      <div class="label whitespace-normal mb-1">On</div>
+      <DurationStrip value={config.onSec} min={1} onchange={(n) => (config.onSec = n)} />
     </div>
     <div>
-      <div class="label whitespace-normal mb-1">Off (seconds)</div>
-      <Strip value={config.offSec} step={5} min={0} onchange={(n) => (config.offSec = n)} />
+      <div class="label whitespace-normal mb-1">Off</div>
+      <DurationStrip value={config.offSec} secStep={5} onchange={(n) => (config.offSec = n)} />
     </div>
     <div>
       <div class="label whitespace-normal mb-1">Reps</div>

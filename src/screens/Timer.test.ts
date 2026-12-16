@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { db } from '../lib/db'
 import { getSetting } from '../lib/settings.svelte'
 import { loadPresets } from '../lib/timerPresets'
@@ -23,6 +23,21 @@ describe('Timer', () => {
     await waitFor(async () => expect(await getSetting('intervalConfig', null)).not.toBeNull())
     await fireEvent.click(screen.getByRole('button', { name: 'Stop' }))
     expect(screen.getByRole('button', { name: 'Start' })).toBeTruthy()
+  })
+
+  it('offers a Reset once finished that runs the same intervals again', async () => {
+    vi.useFakeTimers()
+    try {
+      render(Timer)
+      await fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000)
+      expect(screen.getByText('Done')).toBeTruthy()
+      await fireEvent.click(screen.getByRole('button', { name: 'Reset' }))
+      expect(screen.getByText('Get ready')).toBeTruthy()
+      expect(screen.getByRole('timer').textContent).toContain('0:05')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('saves named timers, lists several, loads one back and deletes it', async () => {
