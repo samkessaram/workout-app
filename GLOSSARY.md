@@ -48,6 +48,10 @@ _Avoid_: Plateau, failure
 The weight and rep target the app proposes for an Exercise, with a one-line reason. Advice only; the lifter's logged Set is always what counts.
 _Avoid_: Prescription, recommendation
 
+**Milestone**:
+A count worth celebrating, shown as a dismissable banner on the Today tab: reaching the nth workout (a closed Session with at least one Set) or a streak of consecutive calendar weeks (Monday to Sunday) with a workout. Each shows once, until dismissed.
+_Avoid_: Achievement, badge
+
 **Routine**:
 A named, editable, ordered list of Exercises planned for a Session type, each with target sets, a rep range and a rest category. A Session type can have several (Upper A and Upper B); a Session starts from one, and the app offers the one done longest ago.
 _Avoid_: Plan, program, template
