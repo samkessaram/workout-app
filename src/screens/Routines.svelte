@@ -16,6 +16,7 @@
   let newName = $state('')
   let newType = $state<SessionType | undefined>()
   let confirmDelete = $state(false)
+  let saved = $state(false)
 
   const exercises = liveQuery(() => db.exercises.toArray())
   const all = liveQuery(() => listRoutines())
@@ -30,6 +31,7 @@
     editing = null
     adding = false
     confirmDelete = false
+    saved = false
   }
 
   async function persist(entries: RoutineEntry[]) {
@@ -59,8 +61,10 @@
     return e ? exerciseLabel(e) : 'Removed Exercise'
   }
 
-  function patch(i: number, change: Partial<RoutineEntry>) {
-    if (routine) persist(routine.entries.map((e, j) => (j === i ? { ...e, ...change } : e)))
+  async function patch(i: number, change: Partial<RoutineEntry>) {
+    if (!routine) return
+    await persist(routine.entries.map((e, j) => (j === i ? { ...e, ...change } : e)))
+    saved = true
   }
 
   async function add(id: number) {
@@ -117,9 +121,18 @@
               fmt={(c) => `${c} · ${REST_SECONDS[c]}s`}
             />
           </div>
-          <button class="btn" onclick={() => (editing = null)}>Close</button>
+          <div class="flex items-center gap-2">
+            <button class="btn grow" onclick={() => (editing = null)}>Done</button>
+            {#if saved}<span class="text-success text-sm" role="status">✓ Saved</span>{/if}
+          </div>
         {:else}
-          <button class="btn" onclick={() => (editing = i)}>Edit</button>
+          <button
+            class="btn"
+            onclick={() => {
+              editing = i
+              saved = false
+            }}>Edit</button
+          >
         {/if}
       </div>
     {:else}
