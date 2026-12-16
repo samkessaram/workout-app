@@ -64,6 +64,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
   ex('T-Bar Row', 'machine', 'machine', 'back', 'shoulder', 'elbow', 'lower back'),
   // Shoulders, arms, core
   ex('Lateral Raise', 'dumbbell', 'isolation', 'shoulders', 'shoulder'),
+  ex('Seated Lateral Raise', 'dumbbell', 'isolation', 'shoulders', 'shoulder'),
   ex('Lateral Raise', 'cable', 'isolation', 'shoulders', 'shoulder'),
   ex('Reverse Fly', 'dumbbell', 'isolation', 'shoulders', 'shoulder'),
   ex('Reverse Fly', 'machine', 'isolation', 'shoulders', 'shoulder'),
@@ -80,7 +81,7 @@ export const SEED_EXERCISES: SeedExercise[] = [
 ]
 
 /** Raise when SEED_EXERCISES gains entries, so existing lifters get the additions once. */
-export const SEED_VERSION = 1
+export const SEED_VERSION = 2
 
 /** Light isolation work on dumbbells and cables moves in smaller jumps than a barbell. */
 function stepFor(s: SeedExercise, unit: Unit): number {
